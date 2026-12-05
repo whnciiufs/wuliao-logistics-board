@@ -205,7 +205,7 @@
   </section>
     <div class="card">
       <h2>商户 / 骑手排行</h2>
-      <div class="hint">按不完美单数或严重不完美单数排序；空值骑手多对应自配送订单；<b>点击名称下钻订单</b></div>
+      <div class="hint">按不完美单数或严重不完美单数排序；名称为空的行（自配送订单无骑手）已隐藏；<b>点击名称下钻订单</b></div>
       <div class="tabs" id="rankTabs"></div>
       <div class="tblscroll" style="max-height:330px;overflow:auto"><table id="rankTable"></table></div>
       <div id="rankDrill"></div>
@@ -700,7 +700,8 @@ function ranks(){
   document.getElementById('rankTabs').innerHTML=Object.keys(labels).map(k=>`<button class="tab ${k===rankKey?'on':''}" data-k="${k}">${labels[k]}</button>`).join('');
   document.querySelectorAll('#rankTabs .tab').forEach(b=>b.onclick=()=>{rankKey=b.dataset.k;ranks()});
   let h=`<table><thead><tr><th>名称</th><th>不完美单</th><th>不完美率</th><th>严重不完美</th><th>严重不完美率</th><th>物流责</th><th>商户责</th><th>是否蜂鸟</th></tr></thead><tbody>`;
-  A.ranks[rankKey].forEach(r=>{
+  // 名称为空的行（多为自配送订单没有骑手）没有分析价值，直接不展示
+  A.ranks[rankKey].filter(r=>r[0]&&r[0]!=='(空)').forEach(r=>{
     const non=r[1],nr=pct(non,A.n);
     h+=`<tr><td class="link" onclick="drillRank(${jq(r[0])})">${esc(r[0])}</td><td>${non}</td><td>${nr}%</td><td class="${r[2]>0?'hot':''}">${r[2]}</td><td class="${r[3]>A.baseRate?'hot':''}">${r[3]}%</td><td>${r[7]}</td><td>${r[8]}</td><td>${r[9]}</td></tr>`;
   });
